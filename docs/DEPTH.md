@@ -12,6 +12,7 @@
 | M6 | yard_mix · 按历史分桶和工位构成报告分布变化 | 退场清点单 | `src/returnrental/yard_mix/service.py` | `tests/test_yard_mix.py` |
 | M7 | recount_dispatch · 按多条状态约束和可用容量形成处置单 | 退场清点单 | `src/returnrental/recount_dispatch/service.py` | `tests/test_recount_dispatch.py` |
 | M8 | return_evidence · 原子签发、并发拦截和 CSV 守恒导出 | 退场清点单 | `src/returnrental/return_evidence/service.py` | `tests/test_return_evidence.py` |
+| M9 | missed_scan · 漏扫单按分区借用全仓证据估计缺件风险并出具拆箱试算 | 退场清点单 | `src/returnrental/missed_scan/service.py` | `tests/test_missed_scan.py` |
 
 ## 陷阱登记
 
@@ -27,9 +28,17 @@
 | TRAP-44 | 分布外警戒转人工 | 显式边界验证与可定位回执 | `src/returnrental/accessory_signals/service.py` | `tests/test_accessory_signals.py::test_ood_can_veto_a_high_point_forecast` |
 | TRAP-53 | 逐笔与批量推断一致 | 显式边界验证与可定位回执 | `src/returnrental/shortage_isotonic/service.py` | `tests/test_shortage_isotonic.py::test_batch_and_singleton_agree` |
 | TRAP-54 | 上游变化更新预览指纹 | 显式边界验证与可定位回执 | `src/returnrental/return_evidence/service.py` | `tests/test_return_evidence.py::test_changed_input_rejects_old_preview` |
+| TRAP-55 | 缺失数留空与零缺失混为一谈 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/contracts.py` | `tests/test_missed_scan.py::test_blank_missing_accepted_and_zero_counted_apart` |
+| TRAP-56 | 回测单泄漏进拟合样本 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/service.py` | `tests/test_missed_scan.py::test_backtest_orders_never_enter_fit` |
+| TRAP-57 | 晚到补扫污染已截止样本 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/pooling.py` | `tests/test_missed_scan.py::test_late_rescan_waits_next_period_and_frozen_samples_hold` |
+| TRAP-58 | 借用权重不经漏查白拆权衡 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/pooling.py` | `tests/test_missed_scan.py::test_borrow_balances_missed_and_false_unbox` |
+| TRAP-59 | 分区回测劣于全仓仍自动拆箱 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/service.py` | `tests/test_missed_scan.py::test_zone_worse_than_warehouse_goes_manual_without_minutes` |
+| TRAP-60 | 上游补扫更新后旧试算仍被采信 | 显式边界验证与可定位回执 | `src/returnrental/missed_scan/service.py` | `tests/test_missed_scan.py::test_upstream_update_invalidates_trial` |
 
 ## 对账与不变量规则
 
 - 清点班组分钟 = 已预留量 + 剩余量。
 - 预览绑定输入数据、建模结果和容量参数。签发凭当前版本比较并返回可回放快照。
 - 原始交付数量等于接收笔数和隔离笔数之和。
+- 拆箱试算班组分钟 = 已预留量 + 剩余量；转人工的漏扫单不占分钟。
+- 拆箱试算指纹绑定截止前可见版本与试算参数；上游补扫数据更新后原试算失效，晚到版本留到下一期。
